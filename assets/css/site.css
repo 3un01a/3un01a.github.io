@@ -1,0 +1,1623 @@
+/*
+Site-level styles layered on top of SRCL's global.css.
+Keeps the monospace + ch/lh grid: padding/margins are expressed in `ch`
+(character widths) and `lh` (line heights) so the page stays on the same
+character cell rhythm as the underlying terminal aesthetic.
+*/
+
+html,
+body {
+  min-height: 100%;
+}
+
+/* No rubber-band overscroll revealing the page edge past the backdrop. */
+html {
+  overscroll-behavior: none;
+}
+
+body {
+  padding: 2lh 2ch;
+}
+
+/* ------------------------------------------------------------------ */
+/* Gradient field backdrop (assets/js/gradient-field.js)               */
+/* ------------------------------------------------------------------ */
+
+/* Light theme retuned to sit on top of the gradient field. */
+body.theme-light {
+  --field-ink: #131313;
+
+  --theme-background: transparent;
+  --theme-text: var(--field-ink);
+  --theme-border: rgba(19, 19, 19, 0.38);
+  --theme-border-subdued: rgba(19, 19, 19, 0.12);
+  --theme-background-input: rgba(255, 255, 255, 0.45);
+  --theme-window-background: rgba(255, 255, 255, 0.45);
+  --theme-window-shadow: rgba(19, 19, 19, 0.18);
+  --theme-focused-foreground: rgba(253, 70, 144, 0.35);
+  --theme-focused-foreground-subdued: rgba(253, 70, 144, 0.2);
+}
+
+/* Shown until the canvas paints, and if WebGL is unavailable. */
+html {
+  background:
+    radial-gradient(60% 70% at 20% 40%, #3d8fff 0%, transparent 70%),
+    radial-gradient(45% 50% at 45% 65%, #ff73c7 0%, transparent 70%),
+    radial-gradient(40% 45% at 70% 25%, #4cf2f7 0%, transparent 70%),
+    #e3e3e1;
+  background-attachment: fixed;
+}
+
+/* Pinned to the viewport. width/height 100% of a fixed element = the
+   visible viewport *excluding* scrollbars, unlike 100vw (which includes
+   the scrollbar and causes horizontal overflow) or 100vh (which on mobile
+   is taller than the visible area while the browser toolbar is shown). */
+.gradient-field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  display: block;
+}
+
+/* ------------------------------------------------------------------ */
+/* Page zoom — browser 100% renders the content at 67% so the home     */
+/* page fits the viewport. Applied to .site (not <html>) so the fixed  */
+/* backdrop canvas keeps covering the true viewport. Phones keep 1:1.  */
+/* ------------------------------------------------------------------ */
+
+@media (min-width: 700px) {
+  .site {
+    zoom: 0.67;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Layout                                                              */
+/* ------------------------------------------------------------------ */
+
+.site {
+  max-width: 140ch;
+  margin: 0 auto;
+}
+
+.site > * + * {
+  margin-top: 2lh;
+}
+
+/* Sections inside <main> get the same rhythm. */
+main > * + * {
+  margin-top: 2lh;
+}
+
+/* ------------------------------------------------------------------ */
+/* Site header                                                         */
+/* ------------------------------------------------------------------ */
+
+.site-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1lh;
+}
+
+.site-header__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2ch;
+  flex-wrap: wrap;
+}
+
+.site-header__logo {
+  font-weight: bold;
+  letter-spacing: 0;
+  /* Override the global anchor background so the logo doesn't render
+     as a highlight pill; keep the focused-foreground hover for affordance. */
+  background: transparent;
+  text-decoration: none;
+}
+
+.site-header__logo:hover,
+.site-header__logo:focus,
+.site-header__logo:active {
+  background: var(--theme-focused-foreground);
+}
+
+/* ------------------------------------------------------------------ */
+/* Navigation                                                          */
+/* ------------------------------------------------------------------ */
+
+.site-nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2ch;
+  flex-wrap: wrap;
+  margin-left: auto;
+  /* Pull the last link's right padding past the container edge so the text
+     itself sits flush with the page's right edge instead of 1ch inside it. */
+  margin-right: -1ch;
+}
+
+.site-nav a {
+  /* Anchor base style comes from global.css — keep it. */
+  padding: 0 1ch;
+}
+
+.site-nav a[aria-current="page"] {
+  background: var(--theme-focused-foreground);
+  color: var(--theme-text);
+}
+
+/* ------------------------------------------------------------------ */
+/* Divider — ASCII rule using box-drawing characters                   */
+/* ------------------------------------------------------------------ */
+
+.divider {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  color: var(--theme-border);
+  line-height: calc(var(--theme-line-height-base) * 1rem);
+  width: 100%;
+}
+
+/*
+The ─ string is intentionally much longer than any expected viewport so it
+fills the container at any width; overflow: hidden clips the excess.
+The pseudo-element is block-level so it gets the parent's full width as a
+containing block before being clipped.
+*/
+.divider::before {
+  content: "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────";
+  display: block;
+}
+
+/* ------------------------------------------------------------------ */
+/* Window — boxed content panel mimicking the SRCL window component   */
+/* ------------------------------------------------------------------ */
+
+.window {
+  background: var(--theme-window-background);
+  box-shadow: 1ch 1lh 0 0 var(--theme-window-shadow);
+  border: 1px solid var(--theme-border);
+  padding: 1lh 2ch;
+}
+
+.window__title {
+  margin: 0 0 1lh 0;
+  border-bottom: 1px dashed var(--theme-border);
+  padding-bottom: 0.5lh;
+}
+
+/* ------------------------------------------------------------------ */
+/* Section title                                                       */
+/* ------------------------------------------------------------------ */
+
+.section-title {
+  text-transform: lowercase;
+  margin: 0 0 1lh 0;
+}
+
+.section-title::before {
+  content: "▾ ";
+  color: var(--theme-border);
+}
+
+/* Page title — used at the top of /blog, /work, /about. No dropdown
+   marker, no oversized heading. Sized just under body text so it reads
+   as a quiet section label rather than a heading. */
+.page-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-transform: lowercase;
+  margin: 0 0 1lh 0;
+  color: var(--theme-text);
+}
+
+/* ------------------------------------------------------------------ */
+/* Blog listing — reduced font size for the whole page                 */
+/* ------------------------------------------------------------------ */
+
+.blog-listing {
+  font-size: 1rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Post list                                                           */
+/* ------------------------------------------------------------------ */
+
+.post-list {
+  list-style: none;
+  text-indent: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.post-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2ch;
+  padding: 0;
+}
+
+.post-list > li:before {
+  content: none;
+}
+
+.post-list__date {
+  color: var(--theme-border);
+  white-space: nowrap;
+  width: 12ch;
+  display: inline-block;
+}
+
+.post-list__title {
+  /* fill remaining space */
+  flex: 1 1 auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Post (article) page                                                 */
+/* ------------------------------------------------------------------ */
+
+.post__meta {
+  color: var(--theme-border);
+  margin-bottom: 1lh;
+}
+
+.post__tags {
+  margin-left: 2ch;
+  display: inline-flex;
+  gap: 1.5ch;
+  flex-wrap: wrap;
+}
+
+.post__tag {
+  /* per-tag breathing room baked in via the parent's gap */
+}
+
+.post__body > * + * {
+  margin-top: 1lh;
+}
+
+.post__back {
+  margin-top: 6lh;
+}
+
+.post__body h1,
+.post__body h2,
+.post__body h3 {
+  margin-top: 2lh;
+}
+
+.post__body code,
+.post__body pre {
+  font-family: var(--font-family-mono);
+}
+
+.post__body pre {
+  background: var(--theme-background-input);
+  border: 1px solid var(--theme-border);
+  padding: 1lh 2ch;
+  overflow-x: auto;
+}
+
+.post__body blockquote {
+  border-left: 2px solid var(--theme-border);
+  padding-left: 2ch;
+  color: var(--theme-text);
+  opacity: 0.85;
+}
+
+/* ------------------------------------------------------------------ */
+/* Work grid                                                           */
+/* ------------------------------------------------------------------ */
+
+.work-list {
+  list-style: none;
+  text-indent: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1lh;
+}
+
+.work-list > li:before {
+  content: none;
+}
+
+.work-item {
+  border: 1px solid var(--theme-border);
+  padding: 1lh 2ch;
+}
+
+.work-item__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 2ch;
+  flex-wrap: wrap;
+}
+
+.work-item__year {
+  color: var(--theme-border);
+}
+
+/* ------------------------------------------------------------------ */
+/* ASCII canvas                                                        */
+/* ------------------------------------------------------------------ */
+
+.ascii-canvas {
+  padding: 0;
+  /* Cancel the 2lh margin that `.site > * + *` puts above <main> so the
+     attractor sits flush against the header divider. Other pages still
+     get the gap because their first <main> child is a normal section. */
+  margin-top: -2lh;
+  /* Pull the next sibling up into the canvas's bottom whitespace —
+     compensates for leading on the pre's last line + any sibling
+     margin that's still leaking through. */
+  margin-bottom: -1lh;
+  /* Canvas spans the full container width; the JS-driven scale factor
+     keeps the attractor compact inside it so horizontal padding emerges
+     naturally rather than being CSS-bounded. */
+}
+
+.ascii-canvas__pre {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size);
+  line-height: calc(var(--theme-line-height-base) * 1rem);
+  white-space: pre;
+  color: var(--theme-text);
+  /* Belt-and-suspenders: hide any sub-pixel overshoot rather than letting
+     it visibly clip past the container. The JS cols calc already targets
+     this width, this just covers rounding edge cases. */
+  overflow: hidden;
+  /* Soft light halo lifts the ink-colored glyphs off the busy backdrop. */
+  text-shadow: 0 0 0.6ch rgba(255, 255, 255, 0.55);
+}
+
+/* ------------------------------------------------------------------ */
+/* Home welcome block — centered under the attractor                   */
+/* ------------------------------------------------------------------ */
+
+.home-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  /* Flush against the attractor — overrides the 2lh inherited from
+     `main > * + *`. The pre's last row already has its own line-height
+     of bottom whitespace, which serves as the visual gap. */
+  margin-top: 0;
+}
+
+.home-welcome p {
+  text-align: center;
+  width: 100%;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Footer                                                              */
+/* ------------------------------------------------------------------ */
+
+.site-footer {
+  color: var(--theme-border);
+  display: flex;
+  justify-content: space-between;
+  gap: 2ch;
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Stage — full-viewport layer over the gradient field (layout: stage) */
+/* ------------------------------------------------------------------ */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* Home wordmark — huge white type, two rows, set flush into the bottom-left
+   corner of the viewport. Each word is a block, so it always breaks into
+   two rows. */
+.wordmark {
+  /* the stage centres its children; pin this one to the bottom-left */
+  align-self: end;
+  justify-self: start;
+  margin: 0;
+  padding: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  /* "RESEARCH" (5.56em wide, ~5.17em of ink after tracking) spans ~85% of
+     the viewport width; capped so both rows always fit the viewport height. */
+  font-size: min(16.5vw, 42vh);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  color: #fff;
+  text-align: left;
+  /* Flush to the corner: a font's metrics leave space beside the first glyph
+     and below the baseline, so zero padding still floats off the corner.
+       bottom: the baseline sits on the viewport edge, so RESEARCH's flat
+               letters touch it (the round S/C's 0.016em overshoot is clipped).
+               Fallback below: measured from Helvetica Neue Bold, the baseline
+               sits 0.081em above the line box at line-height 0.92.
+       left:   per row, the first glyph's side bearing (below). */
+  margin-bottom: -0.081em;
+  /* Soft shadow keeps white legible where the field drifts toward white. */
+  text-shadow: 0 0.02em 0.25em rgba(20, 30, 80, 0.18);
+}
+
+/* Where supported, trim the last line's box exactly at the baseline using
+   the browser's own font metrics, which is exact for whatever font
+   actually rendered (Chrome 133+, Safari 18.2+). */
+@supports (text-box: trim-end alphabetic) {
+  .wordmark {
+    text-box: trim-end alphabetic;
+    margin-bottom: 0;
+  }
+}
+
+.wordmark span {
+  display: block;
+}
+
+.wordmark span:first-child { margin-left: -0.017em; } /* "3" side bearing */
+.wordmark span:last-child  {
+  /* CSS caps, so the DOM (and screen readers) still read "research" */
+  text-transform: uppercase;
+  margin-left: -0.069em; /* "R" side bearing */
+  /* Tighter rows: the default gap between 3un01a's baseline and the cap
+     tops is 0.206em; pull up 0.14em to leave a slim ~0.07em gap. */
+  margin-top: -0.14em;
+}
+
+/* Top-right nav — Unbounded, small tracked caps (after zeroten.jp's English
+   headings), in near-black ink. Sits above the stage. */
+.top-nav {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  gap: clamp(1.25rem, 2.4vw, 2.5rem);
+  padding: clamp(1.25rem, 2.4vw, 2.25rem) clamp(1.5rem, 3vw, 3rem);
+  /* Unbounded has no Japanese glyphs; Noto Sans JP covers them (as on zeroten.jp) */
+  font-family: "Unbounded", "Noto Sans JP", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  align-items: baseline;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.top-nav a {
+  /* override the global SRCL link pill */
+  background: none;
+  color: #131313;
+  text-decoration: none;
+  padding: 0.35em 0;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.top-nav a:hover,
+.top-nav a:focus-visible,
+.top-nav a[aria-current="page"] {
+  background: none;
+  color: #131313;
+  border-bottom-color: currentColor;
+}
+
+.top-nav a:focus-visible {
+  outline: 2px solid #131313;
+  outline-offset: 4px;
+}
+
+/* Sliding underline (assets/js/top-nav.js): one bar that rests under the
+   current page and glides to whichever link is hovered or focused. With
+   JS active (.top-nav--slide) the per-link underlines are switched off. */
+.top-nav__indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 1px;
+  background: #131313;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: left center;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 0.8, 0.24, 1),
+    width 0.38s cubic-bezier(0.22, 0.8, 0.24, 1),
+    opacity 0.2s ease;
+}
+
+.top-nav--slide .top-nav__indicator.is-on {
+  opacity: 1;
+}
+
+/* first placement (page load, resize, language switch) shouldn't animate */
+.top-nav__indicator.no-anim {
+  transition: none;
+}
+
+.top-nav--slide a,
+.top-nav--slide a:hover,
+.top-nav--slide a:focus-visible,
+.top-nav--slide a[aria-current="page"] {
+  border-bottom-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-nav__indicator {
+    transition: opacity 0.2s ease;
+  }
+}
+
+/* Language switch: | EN / JA */
+.top-nav__sep {
+  color: #131313;
+  opacity: 0.45;
+  /* sit closer to the switch than the nav gap */
+  margin: 0 calc(clamp(1.25rem, 2.4vw, 2.5rem) * -0.4);
+}
+
+.top-nav__lang {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5em;
+}
+
+.top-nav__slash {
+  color: #131313;
+  opacity: 0.45;
+}
+
+.top-nav__lang button {
+  /* reset to look like the nav links */
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  margin: 0;
+  padding: 0.35em 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: #131313;
+  opacity: 0.45;
+  cursor: pointer;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.top-nav__lang button:hover,
+.top-nav__lang button[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.top-nav__lang button[aria-pressed="true"] {
+  border-bottom-color: currentColor;
+}
+
+.top-nav__lang button:focus-visible {
+  opacity: 1;
+  outline: 2px solid #131313;
+  outline-offset: 4px;
+}
+
+/* Japanese labels: Noto Sans JP, no wide tracking (katakana doesn't want it) */
+html[lang="ja"] .top-nav a {
+  letter-spacing: 0.04em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Profile pages (layout: default) — two-column framing after          */
+/* zeroten.jp/company: section title in the left 4 of 12 columns,      */
+/* content in the right 8; label/value rows split by hairlines.        */
+/* Measured there at 1280px: 50px gutters, 20px column gap, 150px      */
+/* label column, 30px row padding, #d9d8d4 rules, #616161 labels.      */
+/* ------------------------------------------------------------------ */
+
+html.page-blank {
+  --pf-gutter: clamp(1.25rem, 3.9vw, 3.125rem);
+  --pf-gap: 20px;
+  --pf-rule: #d9d8d4;
+  --pf-ink: #131313;
+  --pf-muted: #616161;
+  --pf-accent: #24abff;
+  background: #fbfbf8;
+}
+
+/* the old SRCL body padding would inset the whole frame */
+html.page-blank body {
+  padding: 0;
+}
+
+/* nav scrolls with the page here (no content runs under it) */
+html.page-blank .top-nav {
+  position: absolute;
+}
+
+.page-label {
+  padding: clamp(1.25rem, 2.4vw, 2.25rem) var(--pf-gutter) 0;
+  /* match the nav's text baseline */
+  line-height: 1;
+}
+
+.page-label__text {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 0.35em 0;
+  font-family: "Unbounded", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pf-ink);
+}
+
+.page-label__text::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pf-accent);
+  flex: none;
+}
+
+/* Present for screen readers, not drawn. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.profile {
+  /* top = the nav's row (its top padding + one line) + a short gap, so the
+     first section starts just underneath the nav */
+  padding: calc(clamp(1.25rem, 2.4vw, 2.25rem) + 1.4rem + clamp(1.5rem, 3vw, 2.5rem)) var(--pf-gutter) clamp(4rem, 10vw, 9.5rem);
+  font-family: "Helvetica Neue", "Noto Sans JP", Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.9;
+  letter-spacing: 0.02em;
+  color: var(--pf-ink);
+}
+
+.profile-section {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--pf-gap);
+  row-gap: 1.25rem;
+}
+
+.profile-section + .profile-section {
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+}
+
+/* left column: section title (+ optional lead line under it) */
+.profile-section__head {
+  grid-column: 1 / span 4;
+  min-width: 0;
+}
+
+.profile-section__title {
+  grid-column: 1 / span 4;
+  margin: 0;
+  font-family: "Unbounded", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.profile-section__body {
+  grid-column: 5 / span 8;
+  min-width: 0;
+}
+
+/* (scoped under .profile so it outranks the `.profile p` reset below) */
+.profile .profile-section__body > * + * {
+  margin-top: 1.2em;
+}
+
+.profile p {
+  margin: 0;
+}
+
+/* About bio: smaller, justified text at a comfortable measure */
+.profile .bio {
+  max-width: 46em;
+  font-size: 13px;
+  line-height: 1.85;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  text-wrap: pretty;
+}
+
+.profile .bio + .bio {
+  margin-top: 0.9em;
+}
+
+/* Japanese: no hyphenation, roomier lines, strict line breaking */
+html[lang="ja"] .profile .bio {
+  line-height: 2;
+  letter-spacing: 0.04em;
+  line-break: strict;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+
+/* Contact rows under the bio: tight and small */
+.profile .profile-section__body > .contact-rows {
+  margin-top: 1.75rem;
+  max-width: 46em;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.profile .contact-rows dt,
+.profile .contact-rows dd {
+  padding: 0 0 6px;
+  border-bottom: 0;          /* no separator lines */
+}
+
+.profile .contact-rows dt {
+  font-size: 12px;
+}
+
+.profile .contact-rows > dt:first-of-type,
+.profile .contact-rows > dt:first-of-type + dd {
+  padding-top: 0;
+}
+
+/* lead line under a section title, in the left column */
+.profile .lead {
+  margin-top: 0.75rem;
+  max-width: 34em;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--pf-muted);
+}
+
+/* links: quiet underline, no SRCL highlight pill */
+.profile a {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: var(--pf-rule);
+  transition: text-decoration-color 0.2s ease;
+}
+
+.profile a:hover,
+.profile a:focus-visible {
+  background: none;
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+
+/* Label / value rows (markdown definition lists, or <dl class="rows">) */
+.profile dl {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  margin: 0;
+}
+
+.profile dt,
+.profile dd {
+  margin: 0;
+  padding: 30px 0;
+  border-bottom: 1px solid var(--pf-rule);
+}
+
+.profile dt {
+  color: var(--pf-muted);
+  padding-right: var(--pf-gap);
+}
+
+/* first row sits flush with the section title */
+.profile dl > dt:first-of-type,
+.profile dl > dt:first-of-type + dd {
+  padding-top: 0;
+}
+
+/* Plain listing (blog): no rules, compact rows. The first row sits on the
+   line of the lead text under the section title (title line 17px × 1.6 +
+   0.75rem gap, baselines matched across the 13px lead / 15px row). */
+.profile .profile-section__body > dl.rows--plain:first-child {
+  margin-top: 34px;
+}
+
+.profile dl.rows--plain dt,
+.profile dl.rows--plain dd {
+  padding: 0 0 0.5em;
+  border-bottom: 0;
+}
+
+.profile dd > * + * {
+  margin-top: 0.4em;
+}
+
+.profile .post__body > * + * {
+  margin-top: 1.25em;
+}
+
+.profile .post__body > h2,
+.profile .post__body > h3 {
+  margin-top: 2.75em;
+}
+
+.profile dd strong {
+  font-weight: 700;
+}
+
+/* Resume rows (work page): role line under the company, date ranges in
+   the label column */
+.profile .role {
+  margin-top: 0.1em;
+  font-size: 13px;
+  color: var(--pf-muted);
+}
+
+.profile dl.resume dt {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* global.css inserts an invisible 1ch spacer before every <li>; drop it
+   so the lines sit flush with the company name */
+.profile li::before {
+  content: none;
+}
+
+
+
+/* Stacked profile pages (front matter `stacked: true`, e.g. the resume):
+   each section heading sits on top of its content in a narrower column
+   (5–10) on the right, leaving the left side open. */
+.profile--stacked .profile-section__head,
+.profile--stacked .profile-section__body {
+  grid-column: 5 / span 6;
+}
+
+.profile--stacked .profile-section__head {
+  padding-bottom: 0.25rem;
+}
+
+/* A heading inside a section's right panel (e.g. EXPERIENCE under WORK):
+   same look as a section title; sits level with the left-column title. */
+.profile .profile-subhead {
+  margin: 0;
+  font-family: "Unbounded", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.profile .profile-subhead + dl {
+  margin-top: 0.6rem;
+}
+
+/* Subsections inside one section's right panel (resume): clear space
+   above each subheading after the first; anchors land a little below the
+   top edge. */
+.profile .profile-section__body > * + h3.profile-subhead {
+  margin-top: 2.75rem;
+}
+
+.profile .profile-subhead {
+  scroll-margin-top: 2rem;
+}
+
+/* Left-column "on this page" nav (front matter `section_nav`). It sits in
+   the pinned left column; the current subsection gets the blue dot. */
+/* The whole left column (title, headline, nav) stays pinned while the right
+   panel scrolls — same behaviour as a blog post's side panel. */
+.profile-section__head--pinned {
+  position: sticky;
+  top: clamp(1.5rem, 3vw, 2.5rem);
+  align-self: start;
+}
+
+.section-nav {
+  margin-top: 4.5rem;   /* clear break from the WORK title + headline */
+}
+
+/* (scoped under .profile to outrank the page-wide `.profile ul` list style) */
+.profile .section-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-indent: 0;
+}
+
+.section-nav li::before {
+  content: none;
+}
+
+.section-nav li + li {
+  margin-top: 0.55rem;
+}
+
+.section-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: none;
+  color: var(--pf-muted);
+  text-decoration: none;
+  font-family: "Unbounded", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+
+/* dot slot is always reserved, so labels don't shift when it appears */
+.section-nav a::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pf-accent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  flex: none;
+}
+
+.section-nav a:hover,
+.section-nav a:focus-visible,
+.section-nav a[aria-current] {
+  background: none;
+  color: var(--pf-ink);
+}
+
+.section-nav a[aria-current]::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.page-blank {
+    scroll-behavior: smooth;
+  }
+}
+
+/* phones: the head stacks above the content, so it isn't pinned */
+@media (max-width: 760px) {
+  .profile-section__head--pinned {
+    position: static;
+  }
+
+  .section-nav {
+    margin-top: 1.5rem;
+  }
+}
+
+/* Books (resume): a 96px cover at the left of the row; beside it a
+   multi-line block — title, authors, credit — that wraps within its own
+   column (never under the cover). */
+.profile dl.books dd {
+  display: flow-root;       /* contain the floated cover */
+}
+
+.profile .book__cover {
+  float: left;
+  width: 74px;              /* same slot for every cover, so text lines up */
+  margin: 9px 16px 0 0;     /* top: cover's top edge level with the title */
+  text-decoration: none;
+  line-height: 0;
+}
+
+.profile .book__cover img {
+  display: block;
+  width: auto;
+  height: 96px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 6px 14px rgba(0, 0, 0, 0.07);
+}
+
+.profile .book__text {
+  display: flow-root;       /* own column beside the cover */
+  max-width: 44em;
+}
+
+.profile .book__text > * + * {
+  margin-top: 0.15em;
+}
+
+/* Courses reuse the book row; the thumbnail is landscape (600×260), so it
+   gets a wider slot at a lower height. */
+.profile .course__thumb {
+  width: 148px;
+}
+
+.profile .course__thumb img {
+  height: 64px;
+}
+
+/* the book's text block sits 5.2px lower than a plain row's value; nudge
+   the year (1.7px + 5.2px) so it shares the title's baseline */
+.profile--compact dl.books > dt,
+.profile--compact dl.books > dt:first-of-type {
+  padding-top: 6.9px;
+  padding-bottom: 5.1px;
+}
+
+.profile .book__authors {
+  font-size: 12px;
+  color: var(--pf-ink);
+}
+
+/* trailing "see more" link under a list */
+.profile .section-link {
+  margin-top: 0.4rem;
+  font-size: 12px;
+}
+
+/* Right-panel subheadings (front matter `subheads_right: true`, e.g. the
+   resume): the first section keeps its title on the left; every later
+   section (skills, education, links…) puts its heading on top of its
+   content inside the right panel. */
+.profile--subheads-right .profile-section + .profile-section .profile-section__head {
+  grid-column: 5 / span 8;
+}
+
+/* Compact profile pages (front matter `compact: true`, e.g. the resume):
+   smaller text and tighter rows; section titles keep their size. */
+.profile--compact {
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* no rules between rows; rows stack tightly */
+.profile--compact dt,
+.profile--compact dd {
+  padding: 0 0 12px;
+  border-bottom: 0;
+}
+
+.profile--compact .profile-section + .profile-section {
+  margin-top: 2.75rem;
+}
+
+.profile--compact .profile-section {
+  row-gap: 0.6rem;
+}
+
+.profile--compact dt,
+.profile--compact .role,
+.profile--compact dl.resume dt {
+  font-size: 12px;
+}
+
+.profile--compact .lead {
+  font-size: 12px;
+}
+
+/* compact sizes shift the lead's baseline; re-match the first row to it
+   (39px, less the 3.3px label nudge below) */
+.profile--compact .profile-section__body > dl.rows--plain:first-child {
+  margin-top: 35.7px;
+}
+
+/* 12px labels sit higher than their 13px values; nudge each label down by
+   the measured gap (taken from its bottom padding, so row heights don't
+   change): 1.7px for plain values, 3.3px beside a bold name */
+.profile--compact dl > dt,
+.profile--compact dl > dt:first-of-type {
+  padding-top: 1.7px;
+  padding-bottom: 10.3px;
+}
+
+.profile--compact dl:has(> dd > strong) > dt,
+.profile--compact dl:has(> dd > strong) > dt:first-of-type {
+  padding-top: 3.3px;
+  padding-bottom: 8.7px;
+}
+
+.profile ul,
+.profile ol {
+  margin: 0;
+  padding-left: 1.2em;
+  text-indent: 0;
+  list-style: disc outside;
+}
+
+/* ---- Posts ---- */
+
+.post__aside {
+  /* the aside sits in the title column but reads as small metadata
+     (date, tags, back link); the post title sets its own size */
+  font-family: "Helvetica Neue", "Noto Sans JP", Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.9;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  align-self: start;
+}
+
+/* Posts: a slim side panel (cols 1–3), one empty column as a gutter,
+   then the essay (cols 5–12), so the panel's rules don't crowd the text. */
+.post > .post__aside {
+  grid-column: 1 / span 3;
+  /* Fixed while reading: the panel stays in view as the essay scrolls,
+     and scrolls away with it once the article ends. */
+  position: sticky;
+  top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.post > .profile-section__body {
+  grid-column: 5 / span 8;
+}
+
+.post__aside dl {
+  grid-template-columns: 4.5em minmax(0, 1fr);
+}
+
+.post__aside dt,
+.post__aside dd {
+  padding: 10px 0;
+}
+
+.post__tag + .post__tag {
+  margin-left: 0.8em;
+}
+
+/* clear gap between the date/tags rows and the back link
+   (scoped under .profile to outrank the `.profile p { margin: 0 }` reset) */
+.profile .post__back {
+  margin-top: 2.5rem;
+}
+
+/* Title in the left column, above the date/tags — sized for its width */
+.post__title {
+  margin: 0 0 1.75rem;
+  max-width: 14em;
+  font-family: "Helvetica Neue", "Noto Sans JP", Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 2.3vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+
+.post__body {
+  max-width: 48em;          /* ~ same line length as before at the smaller size */
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+/* Justified essay text: flush left and right edges. Hyphenation keeps the
+   word spacing even; headings, lists and code stay left-aligned. */
+.post__body p,
+.post__body blockquote {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  text-wrap: pretty;
+}
+
+.post__body > * + * {
+  margin-top: 1.25em;
+}
+
+.post__body h2,
+.post__body h3 {
+  margin-top: 2.75em;
+  font-family: "Unbounded", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.post__body blockquote {
+  margin-left: 0;
+  padding-left: 1.25em;
+  border-left: 2px solid var(--pf-rule);
+  color: var(--pf-muted);
+}
+
+.post__body pre,
+.post__body code {
+  font-family: var(--font-family-mono);
+  font-size: 0.9em;
+}
+
+.post__body pre {
+  padding: 1.25em;
+  background: #f1f0ec;
+  overflow-x: auto;
+}
+
+/* ---- Narrow screens: stack title above body ---- */
+@media (max-width: 760px) {
+  .profile-section__head,
+  .profile-section__title,
+  .profile-section__body,
+  .profile--stacked .profile-section__head,
+  .profile--stacked .profile-section__body,
+  .profile--subheads-right .profile-section + .profile-section .profile-section__head,
+  .post > .post__aside,
+  .post > .profile-section__body {
+    grid-column: 1 / -1;
+  }
+
+  /* stacked on phones: the panel sits above the essay, so don't pin it */
+  .post > .post__aside {
+    position: static;
+  }
+
+  .profile dl {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+}
+
+/* Japanese: break titles and leads between phrases (文節), not mid-word,
+   and balance the lines. */
+html[lang="ja"] .post__title,
+html[lang="ja"] .profile .lead {
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+
+/* Bilingual blocks: show the one matching the EN/JA switch (<html lang>). */
+html:not([lang="ja"]) [data-only="ja"],
+html[lang="ja"] [data-only="en"] {
+  display: none;
+}
+
+/* Japanese essay text: a touch more line height and tracking, no
+   hyphenation (not used in Japanese), justified like the English. */
+.post__body[lang="ja"] {
+  line-height: 2.05;
+  letter-spacing: 0.04em;
+}
+
+.post__body[lang="ja"] p {
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  line-break: strict;
+}
+
+.post__body[lang="ja"] h2,
+.post__body[lang="ja"] h3 {
+  letter-spacing: 0.06em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Portfolio grid — 16:9 frames, three per row (data: _data/portfolio.yml) */
+/* ------------------------------------------------------------------ */
+
+.profile .photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;                 /* pieces set close together */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-indent: 0;
+}
+
+.profile .photo-grid li::before {
+  content: none;
+}
+
+.photo-grid__frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #e9e7e1;
+  text-decoration: none;
+}
+
+.profile a.photo-grid__frame {
+  background: #e9e7e1;
+}
+
+.photo-grid__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.photo-grid__frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* small ▶ on pieces that play a video */
+.photo-grid__play {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 6px 0 6px 10px;
+  border-color: transparent transparent transparent rgba(255, 255, 255, 0.9);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+.photo-grid__frame:hover img,
+.photo-grid__frame:focus-visible img {
+  transform: scale(1.03);
+}
+
+/* Placeholder frame: warm, muted film tones + grain, varied per slot */
+.photo-grid__frame--placeholder {
+  --hue: calc(18 + var(--tone, 0) * 37);
+  background:
+    radial-gradient(120% 90% at 30% 35%, hsl(var(--hue) 28% 74% / 0.9), transparent 60%),
+    radial-gradient(90% 80% at 80% 75%, hsl(calc(var(--hue) + 160) 18% 55% / 0.55), transparent 65%),
+    linear-gradient(160deg, hsl(var(--hue) 22% 82%), hsl(calc(var(--hue) + 40) 16% 62%));
+}
+
+/* Generative AI placeholders: cooler palette, so the sections read apart */
+.photo-grid--gen .photo-grid__frame--placeholder {
+  --hue: calc(200 + var(--tone, 0) * 45);
+  background:
+    radial-gradient(110% 90% at 25% 30%, hsl(var(--hue) 55% 72% / 0.9), transparent 60%),
+    radial-gradient(90% 80% at 80% 75%, hsl(calc(var(--hue) + 90) 50% 62% / 0.6), transparent 65%),
+    linear-gradient(150deg, hsl(var(--hue) 40% 84%), hsl(calc(var(--hue) + 50) 30% 60%));
+}
+
+.photo-grid--gen .photo-grid__frame--placeholder::after {
+  opacity: 0.15;
+}
+
+/* subheading after a grid: same clear space as after a list */
+.profile .profile-section__body > .photo-grid + h3.profile-subhead {
+  margin-top: 2.75rem;
+}
+
+.profile .profile-subhead + .photo-grid {
+  margin-top: 0.6rem;
+}
+
+.photo-grid__frame--placeholder::after {
+  /* film grain */
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Title inside the piece, bottom-left, over a soft gradient for legibility */
+.photo-grid__frame::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 45%;
+  z-index: 1;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.38), transparent);
+  pointer-events: none;
+}
+
+/* no title on this piece → no fade either */
+.photo-grid__frame--untitled::before {
+  content: none;
+}
+
+/* same type scheme as the section subtitles (Unbounded, caps, tracked),
+   sized down to sit inside the piece */
+.photo-grid__title {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 9px;
+  z-index: 2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: "Unbounded", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+@media (max-width: 1000px) {
+  .profile .photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .profile .photo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-grid__frame img {
+    transition: none;
+  }
+}
+
+/* placeholder frames are buttons now (they open in the viewer) */
+button.photo-grid__frame {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.photo-grid__frame:focus-visible {
+  outline: 2px solid var(--pf-ink);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Lightbox (assets/js/lightbox.js)                                    */
+/* ------------------------------------------------------------------ */
+
+html.lightbox-open {
+  overflow: hidden;           /* page stays put behind the viewer */
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: clamp(3.5rem, 6vw, 5rem) clamp(1rem, 4vw, 4rem);
+  background: rgba(12, 12, 12, 0.94);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox.is-open {
+  opacity: 1;
+}
+
+.lightbox__figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 100%;
+  transform: scale(0.985);
+  transition: transform 0.3s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.lightbox.is-open .lightbox__figure {
+  transform: none;
+}
+
+.lightbox__stage img {
+  display: block;
+  max-width: calc(100vw - 2 * clamp(1rem, 4vw, 4rem));
+  max-height: calc(100vh - 2 * clamp(3.5rem, 6vw, 5rem) - 2rem);
+  width: auto;
+  height: auto;
+}
+
+/* videos + placeholders: 16:9, as large as fits */
+.lightbox__stage--video {
+  width: min(calc(100vw - 2 * clamp(1rem, 4vw, 4rem)),
+             calc((100vh - 2 * clamp(3.5rem, 6vw, 5rem) - 2rem) * 16 / 9));
+  aspect-ratio: 16 / 9;
+}
+
+.lightbox__stage--video > iframe,
+.lightbox__stage--video > video,
+.lightbox__stage--video .lightbox__placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.lightbox__stage--video > iframe,
+.lightbox__stage--video > video {
+  background: #000;            /* letterbox behind players only */
+}
+
+.lightbox__stage--video > .photo-grid {
+  display: block;               /* wrapper that carries the section palette */
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.lightbox__placeholder {
+  pointer-events: none;
+}
+
+.lightbox__placeholder .photo-grid__title {
+  display: none;              /* the caption below carries the title */
+}
+
+.lightbox__caption {
+  margin-top: 0.85rem;
+  font-family: "Unbounded", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* very thin ✕, top-right */
+.lightbox__close {
+  position: absolute;
+  top: clamp(0.75rem, 2vw, 1.5rem);
+  right: clamp(0.75rem, 2vw, 1.5rem);
+  display: grid;
+  place-items: center;
+  width: 44px;                /* comfortable hit area around a thin mark */
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.lightbox__close:hover,
+.lightbox__close:focus-visible {
+  color: #fff;
+  transform: rotate(90deg);
+}
+
+.lightbox__close:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox,
+  .lightbox__figure,
+  .lightbox__close {
+    transition: none;
+  }
+}
+

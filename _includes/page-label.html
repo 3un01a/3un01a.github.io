@@ -1,0 +1,18 @@
+{%- comment -%}
+  Page name heading. Not shown (the top-left label was removed), but kept
+  for screen readers as the page's top-level heading. The name is
+  taken from the nav entry this page belongs to, so it translates with the
+  EN/JA switch; posts belong to "blog".
+{%- endcomment -%}
+{%- assign label_en = page.title -%}
+{%- assign label_ja = page.title -%}
+{%- for item in site.nav -%}
+  {%- if item.url != "/" and page.url contains item.url -%}
+    {%- assign label_en = item.name -%}
+    {%- assign label_ja = item.name_ja | default: item.name -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if page.layout == "post" -%}{%- assign label_tag = "p" -%}{%- else -%}{%- assign label_tag = "h1" -%}{%- endif -%}
+<header class="page-label visually-hidden">
+  <{{ label_tag }} class="page-label__text" data-en="{{ label_en }}" data-ja="{{ label_ja }}">{{ label_en }}</{{ label_tag }}>
+</header>

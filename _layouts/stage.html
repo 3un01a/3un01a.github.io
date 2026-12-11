@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    {% include head.html %}
+  </head>
+  <body class="theme-light font-use-geist-mono">
+    {%- comment -%}
+      Full-viewport stage over the gradient field — no header/footer/nav.
+      Used by the home page while the rest of the content is set aside.
+    {%- endcomment %}
+    {% include top-nav.html %}
+    <main class="stage">
+      {{ content }}
+    </main>
+  </body>
+</html>

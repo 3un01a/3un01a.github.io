@@ -1,0 +1,29 @@
+# Portfolio extras — OPTIONAL.
+#
+# Pieces come from the folders (just drop files in):
+#   assets/portfolio/generative-ai/       → Generative AI
+#   assets/portfolio/photography-film/    → Photography & Film
+# (see assets/portfolio/README.md for file types, naming and order)
+#
+# Use the lists below only to:
+#
+# 1) Adjust a dropped file — match it by file name:
+#      - file: 01-neon-shrine.jpg
+#        title: Neon Shrine, Kyoto        # instead of the name-derived title
+#        title_ja: ネオンの神社、京都
+#        alt: Torii gate lit in pink neon at night
+#      - file: IMG_1234.MOV
+#        hide_title: true                 # show this piece without a title
+#
+# 2) Add a YouTube / Vimeo piece (shown after the folder's files):
+#      - image: /assets/portfolio/photography-film/short-film-still.jpg
+#        video: https://vimeo.com/123456789
+#        title: Short film title
+#    (an image used only as a thumbnail here can live in the folder too —
+#     name it so it sorts where you like, or put it elsewhere under assets/)
+
+generative_ai: []
+
+photography_film:
+  - file: trim_AA6B7237-C85C-4307-A744-4821DE1AF8B4.mp4
+    hide_title: true      # camera "trim_<id>" file name — not a real title

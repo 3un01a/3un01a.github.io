@@ -1,0 +1,17 @@
+<header class="site-header">
+  <div class="site-header__row">
+    <a class="site-header__logo" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+    <nav class="site-nav" aria-label="Primary">
+      {% for item in site.nav %}
+        {%- assign current = false -%}
+        {%- if item.url == "/" and page.url == "/" -%}
+          {%- assign current = true -%}
+        {%- elsif item.url != "/" and page.url contains item.url -%}
+          {%- assign current = true -%}
+        {%- endif -%}
+        <a href="{{ item.url | relative_url }}"{% if current %} aria-current="page"{% endif %}>{{ item.name }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+  <span class="divider" aria-hidden="true"></span>
+</header>

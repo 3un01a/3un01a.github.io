@@ -1,0 +1,74 @@
+{%- comment -%}
+  16:9 grid, three per row. Pieces come from a folder (drop files in) plus
+  optional extras/overrides from _data/portfolio.yml. Usage:
+    {% include photo-grid.html folder="photography-film" data=site.data.portfolio.photography_film variant="photo" %}
+  variant only changes the placeholder palette ("photo" warm, "gen" cool).
+  titles=false shows every piece in the grid without a title.
+  Placeholders show only while the folder and the data list are both empty.
+{%- endcomment -%}
+{%- assign dir = "/assets/portfolio/" | append: include.folder | append: "/" -%}
+{%- assign files = site.static_files | where_exp: "f", "f.path contains dir" | sort: "name" -%}
+{%- assign img_exts = ".jpg|.jpeg|.png|.webp|.gif|.avif|.JPG|.JPEG|.PNG|.WEBP|.GIF|.AVIF" | split: "|" -%}
+{%- assign vid_exts = ".mp4|.webm|.mov|.MP4|.WEBM|.MOV" | split: "|" -%}
+
+{%- comment -%} names of videos, so a same-named image becomes its thumbnail {%- endcomment -%}
+{%- assign vnames = "|" -%}
+{%- for f in files -%}{%- if vid_exts contains f.extname -%}{%- assign vnames = vnames | append: f.basename | append: "|" -%}{%- endif -%}{%- endfor -%}
+
+{%- comment -%} pre-generated thumbnails (scripts/make-portfolio-thumbs.py) {%- endcomment -%}
+{%- assign tdir = "/assets/portfolio-thumbs/" | append: include.folder | append: "/" -%}
+{%- assign thumbfiles = site.static_files | where_exp: "f", "f.path contains tdir" -%}
+{%- assign tnames = "|" -%}
+{%- for f in thumbfiles -%}{%- assign tnames = tnames | append: f.name | append: "|" -%}{%- endfor -%}
+
+{%- assign extras = include.data | where_exp: "e", "e.file == nil" -%}
+{%- assign count = 0 -%}
+<ul class="photo-grid photo-grid--{{ include.variant | default: 'photo' }}">
+  {%- for f in files -%}
+    {%- assign is_img = false -%}{%- if img_exts contains f.extname -%}{%- assign is_img = true -%}{%- endif -%}
+    {%- assign is_vid = false -%}{%- if vid_exts contains f.extname -%}{%- assign is_vid = true -%}{%- endif -%}
+    {%- unless is_img or is_vid -%}{%- continue -%}{%- endunless -%}
+    {%- assign key = "|" | append: f.basename | append: "|" -%}
+    {%- if is_img and vnames contains key -%}{%- continue -%}{%- endif -%}
+
+    {%- comment -%} title from the file name, minus a leading "01-" order prefix {%- endcomment -%}
+    {%- assign words = f.basename | replace: "_", "-" | split: "-" -%}
+    {%- assign lead = words.first | plus: 0 -%}
+    {%- if lead > 0 or words.first == "0" or words.first == "00" -%}{%- assign words = words | shift -%}{%- endif -%}
+    {%- assign auto_title = words | join: " " -%}
+
+    {%- assign o = include.data | where: "file", f.name | first -%}
+    {%- assign image = nil -%}{%- assign video = nil -%}
+    {%- if is_vid -%}
+      {%- assign video = f.path -%}
+      {%- for g in files -%}{%- if g.basename == f.basename and img_exts contains g.extname -%}{%- assign image = g.path -%}{%- endif -%}{%- endfor -%}
+    {%- else -%}
+      {%- assign image = f.path -%}
+    {%- endif -%}
+    {%- assign thumb = nil -%}
+    {%- assign tname = f.basename | append: ".jpg" -%}
+    {%- assign tkey = "|" | append: tname | append: "|" -%}
+    {%- if tnames contains tkey -%}{%- assign thumb = tdir | append: tname -%}{%- endif -%}
+    {%- assign title = o.title | default: auto_title -%}
+    {%- if o.hide_title or include.titles == false -%}{%- assign title = "" -%}{%- endif -%}
+    {%- assign count = count | plus: 1 %}
+  {% include photo-tile.html image=image video=video thumb=thumb title=title title_ja=o.title_ja alt=o.alt link=o.link %}
+  {%- endfor -%}
+
+  {%- for e in extras -%}
+    {%- assign etitle = e.title -%}{%- if include.titles == false -%}{%- assign etitle = "" -%}{%- endif -%}
+    {%- assign ealt = e.alt | default: e.title -%}
+    {%- assign count = count | plus: 1 %}
+  {% include photo-tile.html image=e.image video=e.video title=etitle title_ja=e.title_ja alt=ealt link=e.link %}
+  {%- endfor -%}
+
+  {%- if count == 0 -%}
+    {%- for i in (1..include.placeholders) %}
+  <li class="photo-grid__item">
+    <button type="button" class="photo-grid__frame photo-grid__frame--placeholder" style="--tone: {{ forloop.index0 }}" data-lightbox>
+      <span class="photo-grid__title">Untitled {{ i | prepend: '0' | slice: -2, 2 }}</span>
+    </button>
+  </li>
+    {%- endfor -%}
+  {%- endif %}
+</ul>

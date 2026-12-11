@@ -1,0 +1,18 @@
+<nav class="top-nav" aria-label="Primary">
+  {%- for item in site.nav -%}
+    {%- assign current = false -%}
+    {%- if item.url == "/" and page.url == "/" -%}
+      {%- assign current = true -%}
+    {%- elsif item.url != "/" and page.url contains item.url -%}
+      {%- assign current = true -%}
+    {%- endif %}
+  <a href="{{ item.url | relative_url }}"{% if current %} aria-current="page"{% endif %} data-en="{{ item.name }}" data-ja="{{ item.name_ja | default: item.name }}">{{ item.name }}</a>
+  {%- endfor %}
+  <span class="top-nav__indicator" aria-hidden="true"></span>
+  <span class="top-nav__sep" aria-hidden="true">|</span>
+  <span class="top-nav__lang" role="group" aria-label="Language">
+    <button type="button" data-set-lang="en" aria-pressed="true" lang="en">EN</button>
+    <span class="top-nav__slash" aria-hidden="true">/</span>
+    <button type="button" data-set-lang="ja" aria-pressed="false" lang="ja" aria-label="日本語">JA</button>
+  </span>
+</nav>

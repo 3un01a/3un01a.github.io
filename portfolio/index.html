@@ -1,0 +1,27 @@
+---
+layout: default
+title: portfolio
+permalink: /portfolio/
+lightbox: true          # click a piece to view it in a pop-up (assets/js/lightbox.js)
+section_nav:            # left-column nav to the subsections below
+  - { id: generative-ai,    en: generative ai,      ja: 生成AI }
+  - { id: photography-film, en: photography & film, ja: 写真・映像 }
+---
+{%- comment -%}
+  Pieces come from folders — drop files into assets/portfolio/generative-ai/
+  and assets/portfolio/photography-film/ (see assets/portfolio/README.md).
+  _data/portfolio.yml is optional: title overrides, Japanese titles, and
+  YouTube/Vimeo pieces.
+{%- endcomment %}
+
+<h2 data-en="portfolio" data-ja="ポートフォリオ">portfolio</h2>
+
+<p class="lead" data-en="Generative AI, photography and film." data-ja="生成AI、写真、映像。">Generative AI, photography and film.</p>
+
+<h3 class="profile-subhead" id="generative-ai" data-en="generative ai" data-ja="生成AI">generative ai</h3>
+
+{% include photo-grid.html folder="generative-ai" data=site.data.portfolio.generative_ai variant="gen" placeholders=3 %}
+
+<h3 class="profile-subhead" id="photography-film" data-en="photography &amp; film" data-ja="写真・映像">photography &amp; film</h3>
+
+{% include photo-grid.html folder="photography-film" data=site.data.portfolio.photography_film variant="photo" placeholders=6 titles=false %}

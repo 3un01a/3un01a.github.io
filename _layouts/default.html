@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" class="page-blank">
+  <head>
+    {% include head.html %}
+  </head>
+  <body class="theme-light font-use-geist-mono">
+    {% include top-nav.html %}
+    {% include page-label.html %}
+    <main class="profile{% if page.compact %} profile--compact{% endif %}{% if page.stacked %} profile--stacked{% endif %}{% if page.subheads_right %} profile--subheads-right{% endif %}">
+      {%- if page.layout == "post" %}
+      {{ content }}
+      {%- else -%}
+      {%- comment -%}
+        Two-column "corporate profile" framing (after zeroten.jp/company):
+        the page content is split at each <h2>; every section puts its
+        heading in the left columns and its body in the right ones. Text
+        before the first <h2> becomes an opening section titled by the
+        page's `intro_title` front matter (left column blank if unset).
+      {%- endcomment -%}
+      {%- assign parts = content | split: '<h2' -%}
+      {%- assign intro = parts[0] | strip -%}
+      {%- if intro != "" %}
+      <section class="profile-section">
+        {%- if page.intro_title %}
+        <h2 class="profile-section__title"{% if page.intro_title_ja %} data-en="{{ page.intro_title }}" data-ja="{{ page.intro_title_ja }}"{% endif %}>{{ page.intro_title }}</h2>
+        {%- else %}
+        <div class="profile-section__title" aria-hidden="true"></div>
+        {%- endif %}
+        <div class="profile-section__body">{{ intro }}</div>
+      </section>
+      {%- endif -%}
+      {%- for part in parts offset: 1 -%}
+        {%- assign head = part | split: '</h2>' | first -%}
+        {%- assign body = part | remove_first: head | remove_first: '</h2>' -%}
+        {%- assign bits = head | split: '>' -%}
+        {%- assign title = bits | last -%}
+        {%- assign attrs = bits | first -%}
+        {%- comment -%}
+          A <p class="lead"> in the section (with any attributes) moves to
+          the left column,
+          under the section title.
+        {%- endcomment -%}
+        {%- assign lead = "" -%}
+        {%- assign lead_attrs = "" -%}
+        {%- if body contains '<p class="lead"' -%}
+          {%- comment -%} inner = ' data-…="…">text' (attributes kept for EN/JA) {%- endcomment -%}
+          {%- assign lead_inner = body | split: '<p class="lead"' | last | split: '</p>' | first -%}
+          {%- assign lead_attrs = lead_inner | split: '>' | first -%}
+          {%- assign lead = lead_inner | split: '>' | last -%}
+          {%- capture lead_html %}<p class="lead"{{ lead_inner }}</p>{% endcapture -%}
+          {%- assign body = body | remove_first: lead_html -%}
+        {%- endif %}
+      <section class="profile-section">
+        <div class="profile-section__head{% if page.section_nav and forloop.first %} profile-section__head--pinned{% endif %}">
+          <h2{{ attrs }} class="profile-section__title">{{ title }}</h2>
+          {%- if lead != "" %}
+          <p class="lead"{{ lead_attrs }}>{{ lead }}</p>
+          {%- endif %}
+          {%- if page.section_nav and forloop.first %}
+          <nav class="section-nav" aria-label="On this page">
+            <ul>
+              {%- for s in page.section_nav %}
+              <li><a href="#{{ s.id }}" data-en="{{ s.en }}" data-ja="{{ s.ja | default: s.en }}">{{ s.en }}</a></li>
+              {%- endfor %}
+            </ul>
+          </nav>
+          {%- endif %}
+        </div>
+        {%- assign body_text = body | strip %}
+        {%- if body_text != "" %}
+        <div class="profile-section__body">{{ body }}</div>
+        {%- endif %}
+      </section>
+      {%- endfor -%}
+      {%- endif %}
+    </main>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+---
+layout: default
+title: blog
+permalink: /blog/
+---
+
+<h2 data-en="blog" data-ja="ブログ">blog</h2>
+
+<p class="lead" data-en="Various stochastic ramblings on a variety of topics." data-ja="さまざまなトピックをめぐる、確率的なとりとめのない雑記。">Various stochastic ramblings on a variety of topics.</p>
+
+<dl class="rows rows--plain">
+  {%- for post in site.posts %}
+  <dt><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time></dt>
+  <dd><a href="{{ post.url | relative_url }}" data-en="{{ post.title | escape }}" data-ja="{{ post.title_ja | default: post.title | escape }}">{{ post.title }}</a></dd>
+  {%- else %}
+  <dt>—</dt>
+  <dd data-en="no posts yet." data-ja="まだ投稿はありません。">no posts yet.</dd>
+  {%- endfor %}
+</dl>

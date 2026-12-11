@@ -1,0 +1,25 @@
+{%- comment -%}
+  One portfolio piece. Params: image, video, thumb, title, title_ja, alt, link.
+  thumb (pre-generated, small) is what the grid shows; the pop-up opens the
+  full image / video.
+  An empty title shows the piece with no title (and no fade).
+  Opens in the pop-up viewer (assets/js/lightbox.js).
+{%- endcomment -%}
+{%- assign t = include.title -%}
+{%- assign t_ja = include.title_ja | default: t -%}
+{%- assign full = include.video | default: include.link | default: include.image -%}
+{%- assign shown = include.thumb | default: include.image -%}
+{%- assign untitled = false -%}{%- if t == nil or t == "" -%}{%- assign untitled = true -%}{%- endif -%}
+<li class="photo-grid__item">
+  <a class="photo-grid__frame{% if untitled %} photo-grid__frame--untitled{% endif %}" href="{{ full | relative_url }}"{% if untitled %} aria-label="{{ include.alt | default: 'View' | escape }}"{% endif %} data-lightbox{% if include.video %} data-video="{{ include.video | relative_url }}"{% if shown %} data-poster="{{ shown | relative_url }}"{% endif %}{% elsif include.image %} data-image="{{ include.image | relative_url }}"{% endif %}>
+    {%- if shown %}
+    <img src="{{ shown | relative_url }}" alt="{{ include.alt | default: t | escape }}" loading="lazy" decoding="async" width="1280" height="720">
+    {%- elsif include.video %}
+    <video src="{{ include.video | relative_url }}#t=0.1" muted playsinline preload="metadata" aria-label="{{ include.alt | default: t | escape }}"></video>
+    {%- endif %}
+    {%- if include.video %}<span class="photo-grid__play" aria-hidden="true"></span>{% endif %}
+    {%- unless untitled %}
+    <span class="photo-grid__title" data-en="{{ t | escape }}" data-ja="{{ t_ja | escape }}">{{ t }}</span>
+    {%- endunless %}
+  </a>
+</li>

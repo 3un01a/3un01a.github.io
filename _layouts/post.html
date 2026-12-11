@@ -1,0 +1,34 @@
+---
+layout: default
+---
+<article class="profile-section post">
+  <aside class="profile-section__head post__aside">
+    <h1 class="post__title" data-en="{{ page.title | escape }}" data-ja="{{ page.title_ja | default: page.title | escape }}">{{ page.title }}</h1>
+    <dl class="rows">
+      <dt data-en="date" data-ja="日付">date</dt>
+      <dd><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y.%m.%d" }}</time></dd>
+      {%- if page.tags and page.tags.size > 0 %}
+      <dt data-en="tags" data-ja="タグ">tags</dt>
+      <dd>{% for tag in page.tags %}<span class="post__tag">#{{ tag }}</span>{% endfor %}</dd>
+      {%- endif %}
+    </dl>
+    <p class="post__back"><a href="{{ '/blog/' | relative_url }}" data-en="← back to blog" data-ja="← ブログに戻る">← back to blog</a></p>
+  </aside>
+
+  <div class="profile-section__body">
+    {%- comment -%}
+      The essay in its own language (English unless the post sets `lang`).
+      If the post names a Japanese version (`content_ja:` → a markdown file
+      in _includes/ja/), both are rendered and the EN/JA switch shows one.
+    {%- endcomment %}
+    <div class="post__body" lang="{{ page.lang | default: 'en' }}"{% if page.content_ja %} data-only="en"{% endif %}>
+      {{ content }}
+    </div>
+    {%- if page.content_ja %}
+    {%- capture body_ja %}{% include ja/{{ page.content_ja }} %}{% endcapture %}
+    <div class="post__body" lang="ja" data-only="ja">
+      {{ body_ja | markdownify }}
+    </div>
+    {%- endif %}
+  </div>
+</article>

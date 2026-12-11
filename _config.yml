@@ -1,0 +1,45 @@
+title: 3un01a
+subtitle: Personal site
+description: Notes, work, and writing.
+author: 3un01a
+email: 3un01a.labs@gmail.com
+url: "https://3un01a.github.io"
+baseurl: ""
+
+permalink: /blog/:year/:month/:day/:title/
+timezone: America/Los_Angeles
+
+markdown: kramdown
+highlighter: rouge
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - vendor
+  - .bundle
+  - assets/portfolio/README.md
+  - scripts
+
+nav:
+  - { name: "home",  name_ja: "ホーム",   url: "/" }
+  - { name: "blog",  name_ja: "ブログ",   url: "/blog/" }
+  - { name: "work",  name_ja: "ワーク",   url: "/work/" }
+  - { name: "portfolio", name_ja: "ポートフォリオ", url: "/portfolio/" }
+  - { name: "about", name_ja: "アバウト", url: "/about/" }
+
+version: "0.1.0"

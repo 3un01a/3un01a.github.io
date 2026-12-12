@@ -5,6 +5,8 @@ content_ja: ottos-notebook-and-the-bitter-lesson.md   # Japanese body, in _inclu
 date: 2026-05-17
 tags: [AI, philosophy, memory]
 description: the bitter lesson has a Descartes problem
+image: /assets/img/blog/ottos-notebook.jpg
+image_alt: An anime figure in a yellow raincoat sits on the pages of a giant open notebook beside a seaside town at dusk
 ---
 
 As an Applied AI Research Engineer (aka applied epistemology) at [Plastic Labs](https://plasticlabs.ai/), lately one question keeps me up at night. The more I sit with it the more I suspect it's actually a philosophy problem masquerading as an engineering question.

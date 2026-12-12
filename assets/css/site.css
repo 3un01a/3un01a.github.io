@@ -1229,12 +1229,16 @@ html[lang="ja"] .profile .bio {
 .post__body h2,
 .post__body h3 {
   margin-top: 2.75em;
-  font-family: "Unbounded", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 400;
-  font-size: 13px;
-  line-height: 1.6;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-family: "Helvetica Neue", Helvetica, "Noto Sans JP", Arial, sans-serif;
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  text-transform: lowercase;
+}
+
+.post__body h3 {
+  font-size: 16px;
 }
 
 .post__body blockquote {
@@ -1308,7 +1312,8 @@ html[lang="ja"] [data-only="en"] {
 
 .post__body[lang="ja"] h2,
 .post__body[lang="ja"] h3 {
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
+  text-transform: none;     /* keep "AI" etc. as written */
 }
 
 /* ------------------------------------------------------------------ */
@@ -1621,3 +1626,144 @@ html.lightbox-open {
   }
 }
 
+
+/* Post body starts level with the post title in the left panel: the first
+   element (often a section heading) drops its top margin. */
+.profile .post__body > :first-child {
+  margin-top: 0;
+}
+
+/* Optional header image (front matter `image:`), same width as the essay. */
+.post__hero {
+  margin: 0 0 2.5em;
+  font-size: 14px;          /* so 48em = the essay's own column width */
+  max-width: 48em;
+}
+
+.post__hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* With a header image, the essay's first heading gets normal spacing back. */
+.profile .post__hero + .post__body > :first-child,
+.profile .post__hero ~ .post__body > :first-child {
+  margin-top: 0;
+}
+
+/* Small centered rule between sections of a post (not before the first). */
+.profile .post__body > h2:not(:first-child) {
+  margin-top: 2.6em;
+}
+
+.post__body > h2:not(:first-child)::before {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 1px;
+  margin: 0 auto 2.4em;
+  background: currentColor;
+  opacity: 0.3;
+}
+
+/* ------------------------------------------------------------------ */
+/* Phones                                                              */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 760px) {
+  /* Nav: fits one row at phone width, right-aligned like desktop; wraps
+     rather than running off the left edge on very narrow screens. */
+  .top-nav {
+    left: 0;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.45rem 0;
+    padding: 1.1rem 16px;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Two rows: the five links spread across the top, EN/JA under them on
+     the right. */
+  .top-nav__sep {
+    display: none;
+  }
+
+  .top-nav__lang {
+    flex-basis: 100%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: baseline;
+  }
+
+  /* On the white pages the nav scrolls away with the page instead of
+     floating over the text (the home page keeps it pinned). */
+  html.page-blank .top-nav {
+    position: absolute;
+  }
+
+  .profile {
+    padding-top: 5.75rem;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  /* Section nav (work, portfolio): a compact wrapped row instead of a
+     tall list, so the content starts sooner. */
+  .section-nav {
+    margin-top: 1.25rem;
+  }
+
+  .profile .section-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.1rem;
+  }
+
+  .profile .section-nav li {
+    margin: 0;
+  }
+
+  /* Resume rows: date above entry, so long ranges never collide. */
+  .profile--compact dl:not(.books) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile--compact dl:not(.books) dt {
+    padding-bottom: 0;
+  }
+
+  .profile--compact dl:not(.books) dd {
+    padding-top: 0.1em;
+  }
+
+  /* Essays and bio: ragged-right reads better than justified at this
+     measure (justification opens wide gaps between words). */
+  .post__body p,
+  .post__body blockquote,
+  .profile .bio {
+    text-align: left;
+  }
+
+  .post__body {
+    font-size: 15px;
+    line-height: 1.85;
+  }
+
+  .post__body h2 {
+    font-size: 18px;
+  }
+
+  .post__hero {
+    margin-bottom: 2em;
+  }
+
+  /* Blog post: title panel above the essay with a little more air. */
+  .post > .profile-section__body {
+    margin-top: 1rem;
+  }
+}

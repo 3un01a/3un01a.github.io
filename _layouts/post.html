@@ -16,6 +16,11 @@ layout: default
   </aside>
 
   <div class="profile-section__body">
+    {%- if page.image %}
+    <figure class="post__hero">
+      <img src="{{ page.image | relative_url }}" alt="{{ page.image_alt | escape }}" width="1920" height="1075" decoding="async">
+    </figure>
+    {%- endif %}
     {%- comment -%}
       The essay in its own language (English unless the post sets `lang`).
       If the post names a Japanese version (`content_ja:` → a markdown file
